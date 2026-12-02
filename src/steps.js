@@ -77,6 +77,7 @@ VALUES ('My first post', NOW(), NOW());`
   {
     title: 'Redirect back to a page',
     at: 5,
+    respond: true,
     row: true,
     set: { status: '302' },
     file: 'app/Http/Controllers/PostController.php',
@@ -168,6 +169,7 @@ ORDER BY created_at DESC;`
   {
     title: 'The view renders the list',
     at: 5,
+    respond: true,
     set: { status: '200' },
     file: 'resources/views/posts/index.blade.php',
     lang: 'xml',
@@ -335,6 +337,7 @@ WHERE id = 1;`
   {
     title: 'Redirect back',
     at: 5,
+    respond: true,
     set: { status: '302' },
     file: 'app/Http/Controllers/PostController.php',
     lang: 'php',
@@ -432,6 +435,7 @@ WHERE id = 1;`
   {
     title: 'Redirect back',
     at: 5,
+    respond: true,
     set: { status: '302' },
     file: 'app/Http/Controllers/PostController.php',
     lang: 'php',

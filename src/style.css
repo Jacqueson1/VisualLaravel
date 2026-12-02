@@ -125,3 +125,15 @@ svg { width: 100%; height: auto; display: block; }
 .flow .top { fill: #ffd54a; }
 .flow .left { fill: #e0b72f; }
 .flow .right { fill: #c49b1f; }
+
+#pkg.response .top { fill: #3b6fd8; }
+#pkg.response .left { fill: #2b57ad; }
+#pkg.response .right { fill: #234a94; }
+.tag rect { fill: var(--ink); }
+.tag text { font: 600 11px 'JetBrains Mono', monospace; fill: #fff; }
+.ring { fill: none; stroke: var(--accent); stroke-width: 3; opacity: 0; }
+.legend .res { background: #3b6fd8; }
+
+#iso path { stroke: var(--ink); stroke-width: 1; opacity: .1; }
+.station .shadow { fill: var(--ink); opacity: .12; stroke: none; }
+.icon * { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }

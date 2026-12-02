@@ -37,8 +37,7 @@ function statsUpTo(i) {
   return values;
 }
 
-function renderStats(s) {
-  const values = statsUpTo(current);
+function renderStats(s, values) {
   $('stats').innerHTML = lesson.chips
     .map((c) => {
       const known = values[c.key] !== undefined;
@@ -51,6 +50,8 @@ function renderStats(s) {
 
 function render() {
   const s = lesson.steps[current];
+  const values = statsUpTo(current);
+
   document.title = lesson.title;
   $('lesson-title').textContent = lesson.title;
   $('tagline').textContent = lesson.tagline;
@@ -75,9 +76,12 @@ function render() {
   $('back').disabled = current === 0;
   $('next').disabled = current === lesson.steps.length - 1;
 
-  renderStats(s);
+  renderStats(s, values);
   setActive(s.at);
-  goTo(s);
+  goTo(s, {
+    request: values.method && values.url ? `${values.method} ${values.url}` : '',
+    response: values.status ?? ''
+  });
 }
 
 // Changing the step = changing the URL. The hashchange listener does the rest.
