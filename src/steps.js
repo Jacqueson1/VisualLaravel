@@ -191,6 +191,74 @@ ORDER BY created_at DESC;`
   }
 ];
 
+const nPlusOneSteps = [
+  {
+    title: 'What is the N+1 problem?',
+    at: 2,
+    file: 'The problem',
+    lang: 'php',
+    caption: 'Loading 100 posts is one query. Showing each post\'s author can quietly trigger 100 more. That is N+1: 1 query for the list, plus N for the related data.',
+    code: `// 1 query  -> the posts
+// + N queries -> one author per post`
+  },
+  {
+    title: 'The controller loads the posts',
+    at: 3,
+    set: { posts: '100', approach: 'lazy', queries: '1' },
+    stream: { from: 3, to: 4, count: 1 },
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'One query fetches all 100 posts. So far, so good.',
+    code: `$posts = Post::all();`
+  },
+  {
+    title: 'The loop asks for every author',
+    at: 3,
+    set: { queries: '101' },
+    stream: { from: 3, to: 4, count: 10 },
+    file: 'resources/views/posts/index.blade.php',
+    lang: 'xml',
+    caption: 'Each time the loop reads $post->user, Laravel runs another query for that one author. 100 posts means 100 extra queries.',
+    code: `@foreach ($posts as $post)
+  {{ $post->user->name }}
+@endforeach
+
+-- SELECT * FROM users WHERE id = 1;
+-- SELECT * FROM users WHERE id = 2;
+-- ... 98 more`
+  },
+  {
+    title: 'The fix: eager loading',
+    at: 3,
+    set: { approach: 'eager' },
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'with() tells Eloquent to load the authors together with the posts, before the loop starts.',
+    code: `$posts = Post::with('user')->get();`
+  },
+  {
+    title: 'Two queries, not 101',
+    at: 4,
+    set: { queries: '2' },
+    stream: { from: 3, to: 4, count: 2 },
+    file: 'SQL that Eloquent runs',
+    lang: 'sql',
+    caption: 'One query for the posts, one for all their authors at once. The count stays at 2 whether you have 10 posts or 10,000.',
+    code: `SELECT * FROM posts;
+SELECT * FROM users
+WHERE id IN (1, 2, 3, ...);`
+  },
+  {
+    title: 'Recap',
+    at: 0,
+    file: 'The N+1 problem',
+    lang: 'php',
+    caption: 'Lazy loading in a loop causes N+1. Use with() to load related data up front. Tools like Laravel Debugbar show your query count.',
+    code: `Post::all()           // 1 + N queries
+Post::with('user')->get() // 2 queries`
+  }
+];
+
 export const lessons = [
   {
     id: 'create',
@@ -218,5 +286,17 @@ export const lessons = [
       { key: 'status', label: 'Status' }
     ],
     steps: readSteps
+  },
+  {
+    id: 'n-plus-one',
+    name: 'N+1',
+    title: 'The N+1 query problem',
+    tagline: 'See why 100 posts can mean 101 database queries.',
+    chips: [
+      { key: 'posts', label: 'Posts' },
+      { key: 'approach', label: 'Loading' },
+      { key: 'queries', label: 'DB queries' }
+    ],
+    steps: nPlusOneSteps
   }
 ];
