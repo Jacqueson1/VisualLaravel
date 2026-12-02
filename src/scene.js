@@ -5,13 +5,32 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = 40; // half-width of a cube's top face
 const D = 36; // cube height
 
+// Icons are drawn in a box from -16 to 16 and laid flat on the cube's top face
 const stations = [
-  { name: 'Browser', sub: 'the form' },
-  { name: 'Route', sub: 'routes/web.php' },
-  { name: 'Controller', sub: 'PostController' },
-  { name: 'Model', sub: 'Post' },
-  { name: 'Database', sub: 'posts table' },
-  { name: 'View', sub: 'posts list' }
+  {
+    name: 'Browser', sub: 'the form',
+    icon: `<rect x="-14" y="-12" width="28" height="24" rx="3"/><path d="M-14 -5H14"/>`
+  },
+  {
+    name: 'Route', sub: 'routes/web.php',
+    icon: `<path d="M-12 0H-2M-2 0L10 -9M-2 0L10 9"/>`
+  },
+  {
+    name: 'Controller', sub: 'PostController',
+    icon: `<circle r="11"/><circle r="3"/>`
+  },
+  {
+    name: 'Model', sub: 'Post',
+    icon: `<rect x="-12" y="-13" width="24" height="8" rx="2"/><rect x="-12" y="-3" width="24" height="8" rx="2"/><rect x="-12" y="7" width="24" height="8" rx="2"/>`
+  },
+  {
+    name: 'Database', sub: 'posts table',
+    icon: `<ellipse cx="0" cy="-8" rx="12" ry="5"/><path d="M-12 -8V8A12 5 0 0 0 12 8V-8M-12 0A12 5 0 0 0 12 0"/>`
+  },
+  {
+    name: 'View', sub: 'posts list',
+    icon: `<rect x="-10" y="-13" width="20" height="26" rx="2"/><path d="M-5 -5H5M-5 0H5M-5 5H2"/>`
+  }
 ].map((s, i) => ({ ...s, x: 110 + i * 136, y: 110 + i * 46 }));
 
 let pkg, row, tl, stream, streamTween;
@@ -27,14 +46,28 @@ function cube(s, d) {
           <polygon class="top" points="${top}"/>`;
 }
 
+// A soft diamond on the floor under a cube
+function shadow(s, d) {
+  const w = s + 8;
+  return `<polygon class="shadow" points="0,${d - w / 2} ${w},${d} 0,${d + w / 2} ${-w},${d}"/>`;
+}
+
 export function buildScene(el) {
   const track = stations.map((s) => `${s.x},${s.y}`).join(' ');
   el.innerHTML = `
     <svg viewBox="0 0 900 430" role="img" aria-label="A request travelling through Laravel">
+      <defs>
+        <pattern id="iso" width="60" height="30" patternUnits="userSpaceOnUse">
+          <path d="M0 0L60 30M0 30L60 0"/>
+        </pattern>
+      </defs>
+      <rect width="900" height="430" fill="url(#iso)"/>
       <polyline class="track" points="${track}"/>
       ${stations.map((s) => `
         <g class="station" transform="translate(${s.x},${s.y})">
+          ${shadow(S, D)}
           ${cube(S, D)}
+          <g class="icon" transform="matrix(0.8,0.4,-0.8,0.4,0,0)">${s.icon}</g>
           <text class="name" y="${S / 2 + D + 20}" text-anchor="middle">${s.name}</text>
           <text class="subtext" y="${S / 2 + D + 37}" text-anchor="middle">${s.sub}</text>
         </g>`).join('')}
