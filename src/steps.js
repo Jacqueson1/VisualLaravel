@@ -259,6 +259,200 @@ Post::with('user')->get() // 2 queries`
   }
 ];
 
+const updateSteps = [
+  {
+    title: 'What is Update?',
+    at: 0,
+    file: 'CRUD',
+    lang: 'php',
+    caption: 'Update changes an existing row. Laravel uses PUT or PATCH for it. We will edit the title of post 1.',
+    code: `// Update -> PUT   /posts/1  (replace)
+// Update -> PATCH /posts/1  (change part)`
+  },
+  {
+    title: 'The browser sends the form',
+    at: 0,
+    set: { method: 'PUT', url: '/posts/1' },
+    file: 'resources/views/posts/edit.blade.php',
+    lang: 'xml',
+    caption: 'Browsers can only send GET and POST from a form. @method(\'PUT\') adds a hidden field that tells Laravel the real method.',
+    code: `<form method="POST" action="/posts/1">
+  @csrf
+  @method('PUT')
+  <input name="title" value="Old title">
+  <button>Save</button>
+</form>`
+  },
+  {
+    title: 'The route matches',
+    at: 1,
+    file: 'routes/web.php',
+    lang: 'php',
+    caption: 'Laravel finds a PUT route. The {post} part captures the id from the URL.',
+    code: `Route::put('/posts/{post}', [PostController::class, 'update']);`
+  },
+  {
+    title: 'Laravel finds the post for you',
+    at: 2,
+    set: { queries: '1' },
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'Because the parameter is typed as Post, Laravel runs a SELECT with the id and hands you the model. This is called route model binding.',
+    code: `public function update(Request $request, Post $post)
+{
+    // $post is already loaded from the database
+}`
+  },
+  {
+    title: 'Validate the new data',
+    at: 2,
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'Same as Create: check the input before saving anything.',
+    code: `$data = $request->validate([
+    'title' => 'required|max:255',
+]);`
+  },
+  {
+    title: 'The model saves the change',
+    at: 3,
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'update() copies the new values onto the model and saves it.',
+    code: `$post->update($data);`
+  },
+  {
+    title: 'The database runs an UPDATE',
+    at: 4,
+    set: { queries: '2' },
+    file: 'SQL that Eloquent runs',
+    lang: 'sql',
+    caption: 'Only the row with this id changes. The WHERE clause is what keeps the other posts safe.',
+    code: `UPDATE posts
+SET title = 'New title', updated_at = NOW()
+WHERE id = 1;`
+  },
+  {
+    title: 'Redirect back',
+    at: 5,
+    set: { status: '302' },
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'The browser is sent back to the list, which now shows the new title.',
+    code: `return redirect('/posts');`
+  },
+  {
+    title: 'Recap',
+    at: 0,
+    file: 'The whole Update flow',
+    lang: 'php',
+    caption: 'Compared with Create: a PUT route, the model is found first, and the query is UPDATE with a WHERE instead of INSERT.',
+    code: `PUT /posts/1
+  -> Route
+  -> update(Post $post)   // SELECT
+  -> validate()
+  -> $post->update()
+  -> UPDATE ... WHERE id = 1
+  -> redirect('/posts')`
+  }
+];
+
+const deleteSteps = [
+  {
+    title: 'What is Delete?',
+    at: 0,
+    file: 'CRUD',
+    lang: 'php',
+    caption: 'Delete removes a row. Laravel uses the DELETE verb. We will delete post 1.',
+    code: `// Delete -> DELETE /posts/1`
+  },
+  {
+    title: 'The browser sends the request',
+    at: 0,
+    set: { method: 'DELETE', url: '/posts/1' },
+    file: 'resources/views/posts/index.blade.php',
+    lang: 'xml',
+    caption: 'A Delete button is a small form. Like Update, it uses @method to turn POST into DELETE.',
+    code: `<form method="POST" action="/posts/1">
+  @csrf
+  @method('DELETE')
+  <button>Delete</button>
+</form>`
+  },
+  {
+    title: 'The route matches',
+    at: 1,
+    file: 'routes/web.php',
+    lang: 'php',
+    caption: 'A DELETE route on /posts/{post} points to the destroy method.',
+    code: `Route::delete('/posts/{post}', [PostController::class, 'destroy']);`
+  },
+  {
+    title: 'What if the post does not exist?',
+    at: 1,
+    fail: true,
+    set: { status: '404' },
+    file: 'DELETE /posts/999',
+    lang: 'php',
+    caption: 'If no post has that id, route model binding stops the request and returns 404 Not Found. The controller never runs.',
+    code: `// DELETE /posts/999
+// no post with id 999
+// -> 404 Not Found`
+  },
+  {
+    title: 'The controller receives the post',
+    at: 2,
+    set: { queries: '1' },
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'For an id that exists, Laravel loads the post first, exactly as in Update.',
+    code: `public function destroy(Post $post)
+{
+    // $post is already loaded
+}`
+  },
+  {
+    title: 'The model deletes it',
+    at: 3,
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'One method call on the model.',
+    code: `$post->delete();`
+  },
+  {
+    title: 'The database runs a DELETE',
+    at: 4,
+    set: { queries: '2' },
+    file: 'SQL that Eloquent runs',
+    lang: 'sql',
+    caption: 'The row is removed. Without the WHERE clause this would delete every post, which is why you never write this SQL by hand carelessly.',
+    code: `DELETE FROM posts
+WHERE id = 1;`
+  },
+  {
+    title: 'Redirect back',
+    at: 5,
+    set: { status: '302' },
+    file: 'app/Http/Controllers/PostController.php',
+    lang: 'php',
+    caption: 'The browser returns to the list, and the post is gone.',
+    code: `return redirect('/posts');`
+  },
+  {
+    title: 'Recap',
+    at: 0,
+    file: 'The whole Delete flow',
+    lang: 'php',
+    caption: 'That completes CRUD: POST creates, GET reads, PUT/PATCH updates, DELETE removes.',
+    code: `DELETE /posts/1
+  -> Route
+  -> destroy(Post $post)   // SELECT
+  -> $post->delete()
+  -> DELETE ... WHERE id = 1
+  -> redirect('/posts')`
+  }
+];
+
 export const lessons = [
   {
     id: 'create',
@@ -286,6 +480,32 @@ export const lessons = [
       { key: 'status', label: 'Status' }
     ],
     steps: readSteps
+  },
+    {
+    id: 'update',
+    name: 'Update',
+    title: 'How Laravel updates a post',
+    tagline: 'See how an edit reaches exactly one row.',
+    chips: [
+      { key: 'method', label: 'Method' },
+      { key: 'url', label: 'URL' },
+      { key: 'queries', label: 'DB queries' },
+      { key: 'status', label: 'Status' }
+    ],
+    steps: updateSteps
+  },
+  {
+    id: 'delete',
+    name: 'Delete',
+    title: 'How Laravel deletes a post',
+    tagline: 'Follow a DELETE request, including what happens when the post is missing.',
+    chips: [
+      { key: 'method', label: 'Method' },
+      { key: 'url', label: 'URL' },
+      { key: 'queries', label: 'DB queries' },
+      { key: 'status', label: 'Status' }
+    ],
+    steps: deleteSteps
   },
   {
     id: 'n-plus-one',
